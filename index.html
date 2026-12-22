@@ -4,145 +4,374 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>vetalkordyak: open-source Home Assistant, ESPHome and SimplyBook.me tools</title>
-<meta name="description" content="Open-source projects by vetalkordyak: Home Assistant integrations for SANDISOLAR / Aohai inverters over Bluetooth and LED pixel garlands, ESPHome devices, and SimplyBook.me API tools.">
+<meta name="description" content="Open-source projects by vetalkordyak: Home Assistant integrations for SANDISOLAR / Aohai inverters over Bluetooth and LED pixel garlands, local air conditioner control, ESPHome devices and SimplyBook.me API tools.">
 <link rel="canonical" href="https://vetalkordyak.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="vetalkordyak: open-source projects">
-<meta property="og:description" content="Home Assistant integrations, ESPHome devices and SimplyBook.me API tools.">
+<meta property="og:description" content="Home Assistant integrations for devices that only ship with a phone app, ESPHome devices and SimplyBook.me API tools.">
 <meta property="og:url" content="https://vetalkordyak.github.io/">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a22" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315232e'/%3E%3Cpath d='M4 22h5V10h5v12h4V10h3v12h7' fill='none' stroke='%23f2a900' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #66645e; --line: #e4e1d8;
-    --card: #ffffff; --accent: #1f6feb; --tag: #f0eee7;
+    --paper: #f2f5f8;
+    --ink: #15232e;
+    --muted: #55636e;
+    --signal: #2f5bff;
+    --led: #f2a900;
+    --band: #e6ebf0;
+    --row-hover: #e9eef9;
+    --gutter: clamp(20px, 5vw, 56px);
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #121211; --fg: #ecebe6; --muted: #a09e96; --line: #2c2b28;
-            --card: #1a1a18; --accent: #6ea8fe; --tag: #252421; }
+    :root {
+      --paper: #0f1a22;
+      --ink: #e7edf2;
+      --muted: #97a6b2;
+      --signal: #86a4ff;
+      --led: #ffc233;
+      --band: #16242e;
+      --row-hover: #18283a;
+    }
   }
+
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg);
-         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 56px 20px 72px; }
-  header h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
-  header p { margin: 0; color: var(--muted); max-width: 60ch; }
-  header nav { margin-top: 14px; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
-       color: var(--muted); margin: 48px 0 14px; font-weight: 600; }
-  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-  article { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-            padding: 16px 18px; display: flex; flex-direction: column; }
-  article h3 { margin: 0 0 6px; font-size: 1.05rem; }
-  article p { margin: 0 0 12px; color: var(--muted); font-size: 0.94rem; flex: 1; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.8rem; }
-  .tag { background: var(--tag); border-radius: 999px; padding: 2px 9px; color: var(--muted); }
-  .links { margin-left: auto; display: flex; gap: 12px; }
-  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
-           color: var(--muted); font-size: 0.85rem; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Schibsted Grotesk", system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 3px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding-inline: var(--gutter); }
+
+  /* Scroll progress: a thin trace along the top edge (decorative, progressive enhancement) */
+  .progress { position: fixed; inset: 0 0 auto; height: 3px; background: var(--signal);
+              transform-origin: 0 50%; scale: 0 1; z-index: 10; pointer-events: none; }
+  @supports not (animation-timeline: scroll()) { .progress { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .progress { display: none; } }
+
+  /* ---------- Hero ---------- */
+  .hero { padding-block: clamp(48px, 10vw, 112px) clamp(32px, 6vw, 64px); }
+  .handle { display: inline-flex; align-items: center; gap: 10px; font-weight: 600;
+            text-decoration: none; margin-bottom: clamp(28px, 5vw, 48px); }
+  .handle svg { width: 28px; height: 28px; flex: none; }
+  .handle:hover { text-decoration: underline; }
+  h1 {
+    font-size: clamp(2.1rem, 5.6vw, 4.4rem);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    margin: 0;
+    max-width: 17ch;
+    text-wrap: balance;
+  }
+  .lede { margin: 22px 0 0; max-width: 56ch; color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.2rem); text-wrap: pretty; }
+
+  /* The signal: one square-wave trace, a burst per device */
+  .scope { position: relative; margin: clamp(64px, 9vw, 96px) 0 0; }
+  .scope svg { display: block; width: 100%; height: clamp(72px, 11vw, 124px); overflow: visible; }
+  .scope .base { stroke: var(--band); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .scope .burst { fill: color-mix(in srgb, var(--signal) 9%, transparent); }
+  .scope .trace { fill: none; stroke: var(--signal); stroke-width: 2.6; stroke-linejoin: miter;
+                  vector-effect: non-scaling-stroke; }
+  .scope ol { list-style: none; margin: 0; padding: 0; }
+  .scope li {
+    position: absolute; top: -6px; translate: -50% -100%;
+    font-size: 0.82rem; font-weight: 600; white-space: nowrap;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .scope li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--led);
+                      box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 25%, transparent); }
+  @media (max-width: 640px) {
+    .scope li:nth-child(even) { display: none; }
+    .scope li { font-size: 0.78rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scope svg { animation: draw 2.4s cubic-bezier(.45,.05,.3,1) 0.25s both; }
+    .scope li { animation: blink-in 0.5s ease-out both; }
+    .scope .burst { animation: glow 0.6s ease-out both; }
+    .scope .burst:nth-of-type(1) { animation-delay: 0.7s; }
+    .scope .burst:nth-of-type(2) { animation-delay: 1.1s; }
+    .scope .burst:nth-of-type(3) { animation-delay: 1.45s; }
+    .scope .burst:nth-of-type(4) { animation-delay: 1.8s; }
+    .scope .burst:nth-of-type(5) { animation-delay: 2.15s; }
+    .scope li:nth-child(1) { animation-delay: 0.75s; }
+    .scope li:nth-child(2) { animation-delay: 1.15s; }
+    .scope li:nth-child(3) { animation-delay: 1.5s; }
+    .scope li:nth-child(4) { animation-delay: 1.85s; }
+    .scope li:nth-child(5) { animation-delay: 2.2s; }
+    h1, .lede { animation: rise 0.8s cubic-bezier(.2,.7,.2,1) both; }
+    .lede { animation-delay: 0.12s; }
+
+    @supports (animation-timeline: scroll()) {
+      .progress { animation: grow linear both; animation-timeline: scroll(root); }
+    }
+  }
+  @keyframes draw { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+  @keyframes blink-in { 0% { opacity: 0; translate: -50% -70%; } 60% { opacity: 1; } 100% { opacity: 1; translate: -50% -100%; } }
+  @keyframes rise { from { opacity: 0; translate: 0 14px; } }
+  @keyframes glow { from { opacity: 0; } }
+  @keyframes grow { to { scale: 1 1; } }
+
+  /* ---------- Projects ---------- */
+  section { padding-block: clamp(36px, 6vw, 64px); }
+  section + section { border-top: 1px solid var(--band); }
+  h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); letter-spacing: -0.02em; margin: 0 0 6px; font-weight: 750; }
+  .section-note { margin: 0 0 clamp(18px, 3vw, 28px); color: var(--muted); max-width: 60ch; }
+
+  .projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .project {
+    container-type: inline-size;
+    border-radius: 14px;
+    padding: 18px clamp(14px, 2.4vw, 24px);
+    margin-inline: calc(-1 * clamp(14px, 2.4vw, 24px));
+    transition: background-color 0.2s ease;
+  }
+  .project:has(h3 a:hover) { background: var(--row-hover); }
+  .project:has(h3 a:focus-visible) { background: var(--row-hover); outline: 2px solid var(--signal); outline-offset: 2px; }
+  .project h3 a:focus-visible { outline: none; }
+
+  .project-grid { display: grid; gap: 6px 32px; }
+  @container (min-width: 640px) {
+    .project-grid { grid-template-columns: minmax(14rem, 19rem) 1fr; align-items: baseline; }
+    .project-grid > h3 { grid-row: span 2; }
+  }
+  .project h3 { margin: 0; font-size: 1.2rem; line-height: 1.25; letter-spacing: -0.01em; font-weight: 700; }
+  .project h3 a { text-decoration: none; }
+  .project h3 a:hover { text-decoration: underline; }
+  .project p { margin: 0; color: var(--muted); max-width: 62ch; text-wrap: pretty; }
+  .project footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 10px; font-size: 0.92rem; }
+  .stack { color: var(--muted); }
+  .project footer a { font-weight: 600; color: var(--signal); }
+  .fork { font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-left: 6px; }
+
+  /* The one featured project */
+  .project.featured { background: var(--band); padding-block: clamp(22px, 3.5vw, 34px); }
+  .project.featured:has(h3 a:hover) { background: var(--row-hover); }
+  .project.featured h3 { font-size: clamp(1.45rem, 2.6vw, 1.9rem); letter-spacing: -0.02em; }
+  .project.featured p { color: var(--ink); }
+  .badge { display: inline-flex; align-items: center; gap: 7px; font-size: 0.85rem; font-weight: 600;
+           color: var(--ink); margin-top: 10px; }
+  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--led); }
+
+  /* ---------- Footer ---------- */
+  .site-footer { padding-block: 40px 56px; color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--band); }
+  .site-footer a { color: var(--signal); font-weight: 600; }
 </style>
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="wrap hero">
+  <a class="handle" href="https://github.com/vetalkordyak">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M4 22h5V10h5v12h4V10h3v12h7" fill="none" stroke="#f2a900" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    vetalkordyak on GitHub
+  </a>
+  <h1>Home devices that talk to Home Assistant, not to a vendor's cloud.</h1>
+  <p class="lede">I take hardware that only ships with a phone app, work out how it communicates, and write
+     open-source integrations and ESPHome firmware so it runs locally. Plus a few developer tools for the
+     SimplyBook.me API.</p>
+
+  <figure class="scope" aria-label="A digital signal with one burst per device: inverter, garland, air conditioner, gas meter, pump">
+    <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+      <rect class="burst" x="62" y="22" width="176" height="86" rx="8"/><rect class="burst" x="292" y="22" width="146" height="86" rx="8"/><rect class="burst" x="492" y="22" width="126" height="86" rx="8"/><rect class="burst" x="672" y="22" width="126" height="86" rx="8"/><rect class="burst" x="842" y="22" width="116" height="86" rx="8"/>
+      <line class="base" x1="0" y1="96" x2="1000" y2="96"/>
+      <path class="trace" d="M0 96 H70 V34 H82 V96 H88 V34 H100 V96 H124 V34 H130 V96 H136 V34 H154 V96 H160 V34 H172 V96 H190 V34 H196 V96 H214 V34 H220 V96 H226 V34 H230 V96 H300 V34 H312 V96 H324 V34 H330 V96 H336 V34 H342 V96 H360 V34 H372 V96 H378 V34 H396 V96 H402 V34 H408 V96 H430 H500 V34 H524 V96 H542 V34 H548 V96 H566 V34 H584 V96 H596 V34 H602 V96 H608 V34 H610 V96 H680 V34 H698 V96 H704 V34 H716 V96 H728 V34 H734 V96 H752 V34 H758 V96 H776 V34 H788 V96 H790 H850 V34 H874 V96 H880 V34 H886 V96 H904 V34 H922 V96 H946 V34 H950 V96 H1000"/>
+    </svg>
+    <ol aria-hidden="true">
+      <li style="left:15%">Solar inverter</li>
+      <li style="left:36.5%">LED garland</li>
+      <li style="left:55.5%">Air conditioner</li>
+      <li style="left:73.5%">Gas meter</li>
+      <li style="left:90%">Septic pump</li>
+    </ol>
+  </figure>
+</header>
+
 <main>
-  <header>
-    <h1>vetalkordyak</h1>
-    <p>Open-source tools I build and use: Home Assistant integrations for devices that only ship with a
-       phone app, small ESPHome devices for the house, and developer tools for the SimplyBook.me API.</p>
-    <nav><a href="https://github.com/vetalkordyak">GitHub profile</a></nav>
-  </header>
+  <section class="wrap" aria-labelledby="ha">
+    <h2 id="ha">Home Assistant integrations</h2>
+    <p class="section-note">Local control for devices that came with an app and a cloud account.</p>
+    <ul class="projects">
+      <li>
+        <article class="project featured">
+          <div class="project-grid">
+            <h3><a href="https://github.com/vetalkordyak/ha-sandisolar-ble">SANDISOLAR BLE</a></h3>
+            <p>Reads and, if you allow it, configures SANDISOLAR / Aohai hybrid inverters (AO-6KSL-G3 and
+               others) through the Wi-Fi/BLE data logger that ships with them. No soldering, no ESP32 inside
+               the inverter, no RS-485 wiring, no cloud: any Home Assistant Bluetooth adapter or ESPHome
+               proxy within range is enough.</p>
+            <footer>
+              <span class="stack">Python, Bluetooth</span>
+              <a href="https://github.com/vetalkordyak/ha-sandisolar-ble">Source and install guide</a>
+            </footer>
+          </div>
+          <span class="badge">In the HACS default store</span>
+        </article>
+      </li>
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://github.com/vetalkordyak/aohai-ble-tool">aohai-ble-tool</a></h3>
+            <p>Command-line tool to read, configure and update Aohai-platform hybrid inverters over the same
+               Bluetooth logger, with a written-up protocol for anyone building their own client.</p>
+            <footer>
+              <span class="stack">Python, Modbus</span>
+              <a href="https://github.com/vetalkordyak/aohai-ble-tool">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://github.com/vetalkordyak/ha-ledlamp-garland">LED LAMP Garland</a></h3>
+            <p>Home Assistant integration for LEDDMX Bluetooth pixel garlands sold with the LED LAMP app:
+               210 named effects, custom colours and playlists, in English and Ukrainian.</p>
+            <footer>
+              <span class="stack">Python, Bluetooth</span>
+              <a href="https://github.com/vetalkordyak/ha-ledlamp-garland">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://github.com/vetalkordyak/AirCon">AirCon</a><span class="fork">fork</span></h3>
+            <p>Local control for HiSense / Ayla Networks Wi-Fi air conditioners (AEH-W4B1, AEH-W4E1, Fujitsu
+               FGLair) through a native ESPHome API server: no MQTT broker, no cloud, instant updates. Runs as
+               a Home Assistant add-on or in Docker. Based on deiger/AirCon.</p>
+            <footer>
+              <span class="stack">Python, Docker</span>
+              <a href="https://github.com/vetalkordyak/AirCon">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </section>
 
-  <h2>Home Assistant and energy</h2>
-  <div class="grid">
-    <article>
-      <h3><a href="https://github.com/vetalkordyak/ha-sandisolar-ble">SANDISOLAR BLE</a></h3>
-      <p>Home Assistant integration for SANDISOLAR / Aohai hybrid inverters (AO-6KSL-G3 and others) over the
-         stock Wi-Fi/BLE data logger. No soldering, no ESP32, no RS-485 wiring, no cloud. Battery, grid, load
-         and inverter sensors, optional control of basic settings.</p>
-      <div class="meta"><span class="tag">HACS</span><span class="tag">Python</span><span class="tag">Bluetooth</span>
-        <span class="links"><a href="https://github.com/vetalkordyak/ha-sandisolar-ble">Code</a></span></div>
-    </article>
-    <article>
-      <h3><a href="https://github.com/vetalkordyak/aohai-ble-tool">aohai-ble-tool</a></h3>
-      <p>Command-line tool to read, configure and update Aohai-platform hybrid inverters (SANDISOLAR and others)
-         over the stock Bluetooth logger, with protocol documentation.</p>
-      <div class="meta"><span class="tag">CLI</span><span class="tag">Python</span><span class="tag">Modbus</span>
-        <span class="links"><a href="https://github.com/vetalkordyak/aohai-ble-tool">Code</a></span></div>
-    </article>
-    <article>
-      <h3><a href="https://github.com/vetalkordyak/ha-ledlamp-garland">LED LAMP Garland</a></h3>
-      <p>Home Assistant integration for LEDDMX Bluetooth pixel garlands (LED LAMP app): 210 named effects,
-         custom colours and playlists. English and Ukrainian.</p>
-      <div class="meta"><span class="tag">HACS</span><span class="tag">Python</span><span class="tag">Bluetooth</span>
-        <span class="links"><a href="https://github.com/vetalkordyak/ha-ledlamp-garland">Code</a></span></div>
-    </article>
-    <article>
-      <h3><a href="https://github.com/vetalkordyak/AirCon">AirCon</a></h3>
-      <p>Local control for HiSense / Ayla Networks Wi-Fi air conditioners (AEH-W4B1, AEH-W4E1, Fujitsu FGLair)
-         in Home Assistant through a native ESPHome API server: no broker, no cloud. Fork of deiger/AirCon.</p>
-      <div class="meta"><span class="tag">Add-on</span><span class="tag">Python</span><span class="tag">fork</span>
-        <span class="links"><a href="https://github.com/vetalkordyak/AirCon">Code</a></span></div>
-    </article>
-  </div>
+  <section class="wrap" aria-labelledby="esphome">
+    <h2 id="esphome">ESPHome devices</h2>
+    <p class="section-note">Small boards that replace a missing sensor or a closed controller.</p>
+    <ul class="projects">
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://github.com/vetalkordyak/esp8266-gas-meter-esphome">Gas meter reader</a></h3>
+            <p>A gas meter pulse reader for about $3: an ESP8266 D1 mini and a 49E Hall sensor, magnet
+               detection with hysteresis, a counter that survives reboots, manual correction and a
+               3D-printable mount.</p>
+            <footer>
+              <span class="stack">ESPHome, ESP8266</span>
+              <a href="https://github.com/vetalkordyak/esp8266-gas-meter-esphome">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://github.com/vetalkordyak/zelena-skelia-ecoprocessor-pump-controller">Septic biofilter pump controller</a></h3>
+            <p>Open firmware for the circulation pump of a septic biofilter (Zelena Skelia / EcoProcessor
+               compatible): timed irrigation with smooth ramp-up and ramp-down, overload protection,
+               auto-restart and a web page for settings.</p>
+            <footer>
+              <span class="stack">ESPHome, ESP8266, AC dimmer</span>
+              <a href="https://github.com/vetalkordyak/zelena-skelia-ecoprocessor-pump-controller">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </section>
 
-  <h2>ESPHome devices</h2>
-  <div class="grid">
-    <article>
-      <h3><a href="https://github.com/vetalkordyak/esp8266-gas-meter-esphome">Gas meter pulse reader</a></h3>
-      <p>A ~$3 gas meter reader for Home Assistant: ESP8266 D1 mini and a 49E Hall sensor, magnet detection
-         with hysteresis, persistent counter, manual correction, OTA and a 3D-printable mount.</p>
-      <div class="meta"><span class="tag">ESPHome</span><span class="tag">ESP8266</span><span class="tag">3D print</span>
-        <span class="links"><a href="https://github.com/vetalkordyak/esp8266-gas-meter-esphome">Code</a></span></div>
-    </article>
-    <article>
-      <h3><a href="https://github.com/vetalkordyak/zelena-skelia-ecoprocessor-pump-controller">Septic biofilter pump controller</a></h3>
-      <p>Open ESPHome firmware for a septic biofilter circulation pump (Zelena Skelia / EcoProcessor-compatible):
-         cyclic irrigation with smooth ramps, overload protection, auto-restart and a web UI.</p>
-      <div class="meta"><span class="tag">ESPHome</span><span class="tag">ESP8266</span><span class="tag">AC dimmer</span>
-        <span class="links"><a href="https://github.com/vetalkordyak/zelena-skelia-ecoprocessor-pump-controller">Code</a></span></div>
-    </article>
-  </div>
+  <section class="wrap" aria-labelledby="sb">
+    <h2 id="sb">SimplyBook.me API tools</h2>
+    <p class="section-note">Browser tools that run as they are, nothing to install.</p>
+    <ul class="projects">
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://vetalkordyak.github.io/simplybook-import-bookings/">Import bookings from CSV</a></h3>
+            <p>Bulk-import bookings from a CSV file into SimplyBook.me: map the columns, and the tool finds or
+               creates each client and makes the bookings while you watch the progress.</p>
+            <footer>
+              <span class="stack">JavaScript, REST API</span>
+              <a href="https://vetalkordyak.github.io/simplybook-import-bookings/">Open the tool</a>
+              <a href="https://github.com/vetalkordyak/simplybook-import-bookings">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://vetalkordyak.github.io/simplybook-public-api-demo/">Public API booking demo</a></h3>
+            <p>The full booking flow over the public JSON-RPC API, step by step: services, providers, free
+               slots, client details, captcha and confirmation. Plain JavaScript, no build step.</p>
+            <footer>
+              <span class="stack">JavaScript, JSON-RPC</span>
+              <a href="https://vetalkordyak.github.io/simplybook-public-api-demo/">Open the demo</a>
+              <a href="https://github.com/vetalkordyak/simplybook-public-api-demo">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://vetalkordyak.github.io/sb-company-api-explorer/">Company API explorer</a></h3>
+            <p>Interactive docs for the SimplyBook.me Company API: get and refresh auth tokens and register
+               companies right from the browser.</p>
+            <footer>
+              <span class="stack">HTML, REST API</span>
+              <a href="https://vetalkordyak.github.io/sb-company-api-explorer/">Open the explorer</a>
+              <a href="https://github.com/vetalkordyak/sb-company-api-explorer">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </section>
 
-  <h2>SimplyBook.me API tools</h2>
-  <div class="grid">
-    <article>
-      <h3><a href="https://vetalkordyak.github.io/simplybook-import-bookings/">Import bookings from CSV</a></h3>
-      <p>Bulk-import bookings from a CSV file into SimplyBook.me: map columns, find or create clients and make
-         the bookings with live progress. Runs in the browser.</p>
-      <div class="meta"><span class="tag">JavaScript</span><span class="tag">REST API</span>
-        <span class="links"><a href="https://vetalkordyak.github.io/simplybook-import-bookings/">Open</a>
-        <a href="https://github.com/vetalkordyak/simplybook-import-bookings">Code</a></span></div>
-    </article>
-    <article>
-      <h3><a href="https://vetalkordyak.github.io/simplybook-public-api-demo/">Public API booking demo</a></h3>
-      <p>Interactive demo of the full booking flow over the public JSON-RPC API: services, providers, free slots,
-         client details, captcha and confirmation. Plain JS, no build step.</p>
-      <div class="meta"><span class="tag">JavaScript</span><span class="tag">JSON-RPC</span>
-        <span class="links"><a href="https://vetalkordyak.github.io/simplybook-public-api-demo/">Open</a>
-        <a href="https://github.com/vetalkordyak/simplybook-public-api-demo">Code</a></span></div>
-    </article>
-    <article>
-      <h3><a href="https://vetalkordyak.github.io/sb-company-api-explorer/">Company API explorer</a></h3>
-      <p>Interactive explorer and docs for the SimplyBook.me Company API: get and refresh auth tokens and register
-         companies right from the browser.</p>
-      <div class="meta"><span class="tag">HTML</span><span class="tag">REST API</span>
-        <span class="links"><a href="https://vetalkordyak.github.io/sb-company-api-explorer/">Open</a>
-        <a href="https://github.com/vetalkordyak/sb-company-api-explorer">Code</a></span></div>
-    </article>
-  </div>
-
-  <h2>macOS</h2>
-  <div class="grid">
-    <article>
-      <h3><a href="https://github.com/vetalkordyak/pptp-vpn-setup-macos">PPTP VPN for macOS</a></h3>
-      <p>Brings PPTP VPN back to macOS: builds pptp-client 1.10.0 for Apple Silicon and Intel, with setup,
-         connect and disconnect scripts on top of the system pppd. Tested on macOS 26 Tahoe.</p>
-      <div class="meta"><span class="tag">Shell</span><span class="tag">C</span><span class="tag">fork</span>
-        <span class="links"><a href="https://github.com/vetalkordyak/pptp-vpn-setup-macos">Code</a></span></div>
-    </article>
-  </div>
-
-  <footer>All projects are open source. Issues and pull requests are welcome on GitHub.</footer>
+  <section class="wrap" aria-labelledby="mac">
+    <h2 id="mac">macOS</h2>
+    <ul class="projects">
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://github.com/vetalkordyak/pptp-vpn-setup-macos">PPTP VPN for macOS</a><span class="fork">fork</span></h3>
+            <p>Brings PPTP VPN back to macOS after Apple removed it: builds pptp-client 1.10.0 for Apple
+               Silicon and Intel, with setup, connect and disconnect scripts on top of the system pppd.
+               Tested on macOS 26 Tahoe.</p>
+            <footer>
+              <span class="stack">Shell, C</span>
+              <a href="https://github.com/vetalkordyak/pptp-vpn-setup-macos">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </section>
 </main>
+
+<footer class="wrap site-footer">
+  Everything here is open source. Found a bug or want another device supported? Open an issue on
+  <a href="https://github.com/vetalkordyak">GitHub</a>.
+</footer>
 </body>
 </html>
