@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vetalkordyak: open-source Home Assistant, ESPHome and SimplyBook.me tools</title>
+<meta name="description" content="Open-source projects by vetalkordyak: Home Assistant integrations for SANDISOLAR / Aohai inverters over Bluetooth and LED pixel garlands, ESPHome devices, and SimplyBook.me API tools.">
+<link rel="canonical" href="https://vetalkordyak.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="vetalkordyak: open-source projects">
+<meta property="og:description" content="Home Assistant integrations, ESPHome devices and SimplyBook.me API tools.">
+<meta property="og:url" content="https://vetalkordyak.github.io/">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #66645e; --line: #e4e1d8;
+    --card: #ffffff; --accent: #1f6feb; --tag: #f0eee7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121211; --fg: #ecebe6; --muted: #a09e96; --line: #2c2b28;
+            --card: #1a1a18; --accent: #6ea8fe; --tag: #252421; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 56px 20px 72px; }
+  header h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); max-width: 60ch; }
+  header nav { margin-top: 14px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+       color: var(--muted); margin: 48px 0 14px; font-weight: 600; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 16px 18px; display: flex; flex-direction: column; }
+  article h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  article p { margin: 0 0 12px; color: var(--muted); font-size: 0.94rem; flex: 1; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.8rem; }
+  .tag { background: var(--tag); border-radius: 999px; padding: 2px 9px; color: var(--muted); }
+  .links { margin-left: auto; display: flex; gap: 12px; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
+           color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>vetalkordyak</h1>
+    <p>Open-source tools I build and use: Home Assistant integrations for devices that only ship with a
+       phone app, small ESPHome devices for the house, and developer tools for the SimplyBook.me API.</p>
+    <nav><a href="https://github.com/vetalkordyak">GitHub profile</a></nav>
+  </header>
+
+  <h2>Home Assistant and energy</h2>
+  <div class="grid">
+    <article>
+      <h3><a href="https://github.com/vetalkordyak/ha-sandisolar-ble">SANDISOLAR BLE</a></h3>
+      <p>Home Assistant integration for SANDISOLAR / Aohai hybrid inverters (AO-6KSL-G3 and others) over the
+         stock Wi-Fi/BLE data logger. No soldering, no ESP32, no RS-485 wiring, no cloud. Battery, grid, load
+         and inverter sensors, optional control of basic settings.</p>
+      <div class="meta"><span class="tag">HACS</span><span class="tag">Python</span><span class="tag">Bluetooth</span>
+        <span class="links"><a href="https://github.com/vetalkordyak/ha-sandisolar-ble">Code</a></span></div>
+    </article>
+    <article>
+      <h3><a href="https://github.com/vetalkordyak/aohai-ble-tool">aohai-ble-tool</a></h3>
+      <p>Command-line tool to read, configure and update Aohai-platform hybrid inverters (SANDISOLAR and others)
+         over the stock Bluetooth logger, with protocol documentation.</p>
+      <div class="meta"><span class="tag">CLI</span><span class="tag">Python</span><span class="tag">Modbus</span>
+        <span class="links"><a href="https://github.com/vetalkordyak/aohai-ble-tool">Code</a></span></div>
+    </article>
+    <article>
+      <h3><a href="https://github.com/vetalkordyak/ha-ledlamp-garland">LED LAMP Garland</a></h3>
+      <p>Home Assistant integration for LEDDMX Bluetooth pixel garlands (LED LAMP app): 210 named effects,
+         custom colours and playlists. English and Ukrainian.</p>
+      <div class="meta"><span class="tag">HACS</span><span class="tag">Python</span><span class="tag">Bluetooth</span>
+        <span class="links"><a href="https://github.com/vetalkordyak/ha-ledlamp-garland">Code</a></span></div>
+    </article>
+    <article>
+      <h3><a href="https://github.com/vetalkordyak/AirCon">AirCon</a></h3>
+      <p>Local control for HiSense / Ayla Networks Wi-Fi air conditioners (AEH-W4B1, AEH-W4E1, Fujitsu FGLair)
+         in Home Assistant through a native ESPHome API server: no broker, no cloud. Fork of deiger/AirCon.</p>
+      <div class="meta"><span class="tag">Add-on</span><span class="tag">Python</span><span class="tag">fork</span>
+        <span class="links"><a href="https://github.com/vetalkordyak/AirCon">Code</a></span></div>
+    </article>
+  </div>
+
+  <h2>ESPHome devices</h2>
+  <div class="grid">
+    <article>
+      <h3><a href="https://github.com/vetalkordyak/esp8266-gas-meter-esphome">Gas meter pulse reader</a></h3>
+      <p>A ~$3 gas meter reader for Home Assistant: ESP8266 D1 mini and a 49E Hall sensor, magnet detection
+         with hysteresis, persistent counter, manual correction, OTA and a 3D-printable mount.</p>
+      <div class="meta"><span class="tag">ESPHome</span><span class="tag">ESP8266</span><span class="tag">3D print</span>
+        <span class="links"><a href="https://github.com/vetalkordyak/esp8266-gas-meter-esphome">Code</a></span></div>
+    </article>
+    <article>
+      <h3><a href="https://github.com/vetalkordyak/zelena-skelia-ecoprocessor-pump-controller">Septic biofilter pump controller</a></h3>
+      <p>Open ESPHome firmware for a septic biofilter circulation pump (Zelena Skelia / EcoProcessor-compatible):
+         cyclic irrigation with smooth ramps, overload protection, auto-restart and a web UI.</p>
+      <div class="meta"><span class="tag">ESPHome</span><span class="tag">ESP8266</span><span class="tag">AC dimmer</span>
+        <span class="links"><a href="https://github.com/vetalkordyak/zelena-skelia-ecoprocessor-pump-controller">Code</a></span></div>
+    </article>
+  </div>
+
+  <h2>SimplyBook.me API tools</h2>
+  <div class="grid">
+    <article>
+      <h3><a href="https://vetalkordyak.github.io/simplybook-import-bookings/">Import bookings from CSV</a></h3>
+      <p>Bulk-import bookings from a CSV file into SimplyBook.me: map columns, find or create clients and make
+         the bookings with live progress. Runs in the browser.</p>
+      <div class="meta"><span class="tag">JavaScript</span><span class="tag">REST API</span>
+        <span class="links"><a href="https://vetalkordyak.github.io/simplybook-import-bookings/">Open</a>
+        <a href="https://github.com/vetalkordyak/simplybook-import-bookings">Code</a></span></div>
+    </article>
+    <article>
+      <h3><a href="https://vetalkordyak.github.io/simplybook-public-api-demo/">Public API booking demo</a></h3>
+      <p>Interactive demo of the full booking flow over the public JSON-RPC API: services, providers, free slots,
+         client details, captcha and confirmation. Plain JS, no build step.</p>
+      <div class="meta"><span class="tag">JavaScript</span><span class="tag">JSON-RPC</span>
+        <span class="links"><a href="https://vetalkordyak.github.io/simplybook-public-api-demo/">Open</a>
+        <a href="https://github.com/vetalkordyak/simplybook-public-api-demo">Code</a></span></div>
+    </article>
+    <article>
+      <h3><a href="https://vetalkordyak.github.io/sb-company-api-explorer/">Company API explorer</a></h3>
+      <p>Interactive explorer and docs for the SimplyBook.me Company API: get and refresh auth tokens and register
+         companies right from the browser.</p>
+      <div class="meta"><span class="tag">HTML</span><span class="tag">REST API</span>
+        <span class="links"><a href="https://vetalkordyak.github.io/sb-company-api-explorer/">Open</a>
+        <a href="https://github.com/vetalkordyak/sb-company-api-explorer">Code</a></span></div>
+    </article>
+  </div>
+
+  <h2>macOS</h2>
+  <div class="grid">
+    <article>
+      <h3><a href="https://github.com/vetalkordyak/pptp-vpn-setup-macos">PPTP VPN for macOS</a></h3>
+      <p>Brings PPTP VPN back to macOS: builds pptp-client 1.10.0 for Apple Silicon and Intel, with setup,
+         connect and disconnect scripts on top of the system pppd. Tested on macOS 26 Tahoe.</p>
+      <div class="meta"><span class="tag">Shell</span><span class="tag">C</span><span class="tag">fork</span>
+        <span class="links"><a href="https://github.com/vetalkordyak/pptp-vpn-setup-macos">Code</a></span></div>
+    </article>
+  </div>
+
+  <footer>All projects are open source. Issues and pull requests are welcome on GitHub.</footer>
+</main>
+</body>
+</html>
