@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>vetalkordyak: open-source Home Assistant, ESPHome and SimplyBook.me tools</title>
-<meta name="description" content="Open-source projects by vetalkordyak: Home Assistant integrations for SANDISOLAR / Aohai inverters over Bluetooth and LED pixel garlands, local air conditioner control, ESPHome devices and SimplyBook.me API tools.">
+<meta name="description" content="Open-source projects by vetalkordyak: Home Assistant integrations for SANDISOLAR / Aohai inverters over Bluetooth and LED pixel garlands, local air conditioner control, ESPHome devices, a Dahua camera viewer and SimplyBook.me API tools.">
 <link rel="canonical" href="https://vetalkordyak.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="vetalkordyak: open-source projects">
@@ -181,8 +181,8 @@
   </a>
   <h1>Home devices that talk to Home Assistant, not to a vendor's cloud.</h1>
   <p class="lede">I take hardware that only ships with a phone app, work out how it communicates, and write
-     open-source integrations and ESPHome firmware so it runs locally. Plus a few developer tools for the
-     SimplyBook.me API.</p>
+     open-source integrations and ESPHome firmware so it runs locally. Plus a desktop viewer for
+     Dahua cameras and a few developer tools for the SimplyBook.me API.</p>
 
   <figure class="scope" aria-label="A digital signal with one burst per device: inverter, garland, air conditioner, gas meter, pump">
     <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
@@ -286,12 +286,37 @@
         <article class="project">
           <div class="project-grid">
             <h3><a href="https://github.com/vetalkordyak/zelena-skelia-ecoprocessor-pump-controller">Septic biofilter pump controller</a></h3>
-            <p>Open firmware for the circulation pump of a septic biofilter (Zelena Skelia / EcoProcessor
-               compatible): timed irrigation with smooth ramp-up and ramp-down, overload protection,
-               auto-restart and a web page for settings.</p>
+            <p>Open firmware and hardware for the circulation pump of a septic biofilter (Zelena Skelia /
+               EcoProcessor compatible): timed irrigation with smooth ramp-up and ramp-down, overload
+               protection, auto-restart and a web page for settings. The new ESP32-C3 version, with a circuit
+               board and 3D-printed DIN-rail cases, is designed but not built yet; the ESP8266 version is in
+               use.</p>
             <footer>
-              <span class="stack">ESPHome, ESP8266, AC dimmer</span>
+              <span class="stack">ESPHome, ESP32-C3, ESP8266, KiCad</span>
+              <a href="https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html">3D view</a>
               <a href="https://github.com/vetalkordyak/zelena-skelia-ecoprocessor-pump-controller">Source</a>
+            </footer>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wrap" aria-labelledby="apps">
+    <h2 id="apps">Desktop apps</h2>
+    <p class="section-note">Download, open, use. Nothing to install.</p>
+    <ul class="projects">
+      <li>
+        <article class="project">
+          <div class="project-grid">
+            <h3><a href="https://github.com/vetalkordyak/dahua-cam-viewer">Dahua Cam Viewer</a></h3>
+            <p>Watch the cameras of a Dahua-compatible recorder on your own computer: four cameras at once or
+               one in HD, archive with a calendar and timeline, clip download and camera rotation. No cloud
+               and no account, in English and Ukrainian.</p>
+            <footer>
+              <span class="stack">JavaScript, RTSP, Windows, macOS, Linux</span>
+              <a href="https://github.com/vetalkordyak/dahua-cam-viewer/releases/latest">Download</a>
+              <a href="https://github.com/vetalkordyak/dahua-cam-viewer">Source</a>
             </footer>
           </div>
         </article>
